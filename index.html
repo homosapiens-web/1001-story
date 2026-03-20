@@ -2,161 +2,540 @@
 <html lang="zh-TW">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>一千零一個月夜</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;600&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
 <style>
-body {
-    margin: 0;
-    font-family: sans-serif;
-    background: black;
-    color: white;
+:root{
+  --ink:#e8e0d4;--ink-dim:#a09890;--ink-faint:#5a5450;
+  --paper:#080a12;--accent-gold:#c8a96e;--accent-silver:#9db8d4;
+  --dialogue-bg:rgba(8,10,18,0.90);
 }
-#game {
-    width: 100%;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    background: linear-gradient(to top, #000 40%, #111);
-}
-#textBox {
-    background: rgba(0,0,0,0.7);
-    padding: 20px;
-}
-#name {
-    font-weight: bold;
-    margin-bottom: 10px;
-}
-#choices button {
-    margin: 5px;
-}
-#menu {
-    position: absolute;
-    top: 40%;
-    width: 100%;
-    text-align: center;
-}
-button {
-    padding: 10px 20px;
-    font-size: 16px;
-}
-#log {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: 30%;
-    height: 100%;
-    background: rgba(0,0,0,0.9);
-    overflow-y: auto;
-    display: none;
-}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Serif TC',serif;background:var(--paper);color:var(--ink);height:100vh;overflow:hidden;cursor:default;}
+
+/* ── BACKGROUND ── */
+#starfield{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 30% 20%,#1a1f3a 0%,#080a12 60%);transition:background 2s;}
+#snow-layer{position:fixed;inset:0;z-index:1;pointer-events:none;}
+.snowflake{position:fixed;top:-20px;color:rgba(200,220,255,0.45);pointer-events:none;animation:snowfall linear infinite;}
+@keyframes snowfall{from{transform:translateY(-20px) rotate(0deg);}to{transform:translateY(110vh) rotate(360deg);}}
+.star{position:absolute;border-radius:50%;background:white;animation:twinkle var(--dur,3s) ease-in-out infinite var(--delay,0s);}
+@keyframes twinkle{0%,100%{opacity:var(--op,.6);transform:scale(1);}50%{opacity:.1;transform:scale(.7);}}
+.shooting-star{position:absolute;width:2px;height:80px;background:linear-gradient(to bottom,transparent,white,transparent);transform-origin:top center;animation:shoot 7s ease-in infinite;opacity:0;}
+@keyframes shoot{0%{opacity:0;transform:translateY(-20px) rotate(135deg);}5%{opacity:1;}20%{opacity:0;transform:translateY(300px) rotate(135deg);}100%{opacity:0;}}
+
+/* ── MOON ── */
+#moon{position:fixed;top:60px;right:100px;width:90px;height:90px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fff8e8,#e8d5a0 50%,#b8a060);box-shadow:0 0 40px 20px rgba(200,180,100,.2),0 0 100px 50px rgba(200,180,100,.07);z-index:2;animation:moonFloat 8s ease-in-out infinite;transition:opacity 1.5s;}
+@keyframes moonFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+
+/* ── GRASS / GROUND ── */
+#grass{position:fixed;bottom:0;left:0;right:0;height:160px;z-index:2;background:linear-gradient(to top,#05080f 60%,transparent);pointer-events:none;}
+#grass::before{content:'';position:absolute;bottom:60px;left:0;right:0;height:100px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 100'%3E%3Cpath d='M0,80 Q20,40 30,80 Q40,20 50,80 Q60,50 70,80 Q80,30 90,80 Q100,55 110,80 Q120,35 130,80 L130,100 L0,100Z' fill='%23070a10'/%3E%3Cpath d='M100,75 Q120,35 135,75 Q145,20 160,75 Q170,45 185,75 Q195,25 210,75 Q225,50 240,75 L240,100 L100,100Z' fill='%230a0d15'/%3E%3Cpath d='M1000,80 Q1020,30 1035,80 Q1045,50 1060,80 Q1070,25 1085,80 Q1100,45 1115,80 Q1125,35 1140,80 Q1150,55 1165,80 L1200,80 L1200,100 L1000,100Z' fill='%23070a10'/%3E%3C/svg%3E") repeat-x bottom;background-size:400px 100px;}
+
+/* ── WIND ── */
+.wind-particle{position:fixed;height:1px;background:linear-gradient(to right,transparent,rgba(200,220,255,.15),transparent);pointer-events:none;z-index:3;animation:windBlow linear infinite;}
+@keyframes windBlow{from{transform:translateX(-200px);opacity:0;}10%{opacity:1;}90%{opacity:1;}to{transform:translateX(110vw);opacity:0;}}
+
+/* ── FIGURES ── */
+.figure{position:fixed;bottom:80px;z-index:3;transition:all .8s ease;}
+#fig-brother{left:18%;opacity:0;transform:translateY(20px);}
+#fig-sister{right:22%;opacity:0;transform:translateY(20px);}
+.figure.visible{opacity:1;transform:translateY(0);}
+.figure svg{width:120px;height:220px;}
+
+/* ── TITLE SCREEN ── */
+#title-screen{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(160deg,#060810,#0d1020);transition:opacity 1.5s;}
+#title-screen.fade-out{opacity:0;pointer-events:none;}
+.t-label{font-family:'Cinzel',serif;font-size:11px;letter-spacing:8px;color:var(--accent-gold);opacity:.7;margin-bottom:16px;text-transform:uppercase;animation:fiu 1.5s ease .3s both;}
+.t-main{font-family:'Noto Serif TC',serif;font-size:clamp(34px,5.5vw,62px);font-weight:300;letter-spacing:12px;line-height:1.3;text-align:center;animation:fiu 1.5s ease .7s both;text-shadow:0 0 60px rgba(200,180,120,.2);}
+.t-sub{margin-top:12px;font-size:14px;color:var(--accent-silver);letter-spacing:6px;opacity:.6;animation:fiu 1.5s ease 1.1s both;}
+.t-div{width:200px;height:1px;background:linear-gradient(to right,transparent,var(--accent-gold),transparent);margin:28px auto;animation:fiu 1.5s ease 1.3s both;}
+.menu-list{list-style:none;animation:fiu 1.5s ease 1.6s both;}
+.menu-list li{text-align:center;margin:12px 0;}
+.menu-btn{background:none;border:none;font-family:'Noto Serif TC',serif;font-size:16px;color:var(--ink-dim);letter-spacing:6px;cursor:pointer;padding:8px 28px;position:relative;transition:color .3s,letter-spacing .3s;}
+.menu-btn::before{content:'◈';position:absolute;left:0;top:50%;transform:translateY(-50%) scale(0);color:var(--accent-gold);transition:transform .3s;}
+.menu-btn:hover{color:var(--accent-gold);letter-spacing:9px;}
+.menu-btn:hover::before{transform:translateY(-50%) scale(1);}
+@keyframes fiu{from{opacity:0;transform:translateY(22px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── CHAPTER SELECT ── */
+#chapter-screen{position:fixed;inset:0;z-index:49;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(6,8,16,.97);}
+#chapter-screen.visible{display:flex;}
+.ch-label{font-family:'Cinzel',serif;font-size:11px;letter-spacing:8px;color:var(--accent-gold);margin-bottom:28px;text-transform:uppercase;}
+.ch-grid{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;max-width:700px;}
+.ch-card{width:200px;padding:22px;border:1px solid rgba(200,169,110,.2);background:rgba(15,18,32,.8);cursor:pointer;transition:all .3s;position:relative;}
+.ch-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(200,169,110,.05),transparent);opacity:0;transition:opacity .3s;}
+.ch-card:hover{border-color:var(--accent-gold);transform:translateY(-4px);}
+.ch-card:hover::before{opacity:1;}
+.ch-card.locked{opacity:.3;cursor:not-allowed;filter:grayscale(1);}
+.cn{font-family:'Cinzel',serif;font-size:10px;color:var(--accent-gold);letter-spacing:4px;margin-bottom:8px;}
+.cname{font-size:14px;color:var(--ink);letter-spacing:2px;line-height:1.7;}
+.cdesc{margin-top:8px;font-size:11px;color:var(--ink-faint);letter-spacing:1px;line-height:1.5;}
+.back-btn{margin-top:30px;background:none;border:1px solid rgba(200,169,110,.2);color:var(--ink-dim);font-family:'Noto Serif TC',serif;font-size:13px;letter-spacing:4px;padding:10px 28px;cursor:pointer;transition:all .3s;}
+.back-btn:hover{border-color:var(--accent-gold);color:var(--accent-gold);}
+
+/* ── GAME ── */
+#game-screen{position:fixed;inset:0;z-index:10;display:none;}
+#game-screen.visible{display:block;}
+#hud{position:fixed;top:0;left:0;right:0;padding:16px 24px;z-index:20;display:none;justify-content:space-between;align-items:center;background:linear-gradient(to bottom,rgba(4,6,12,.7),transparent);}
+#hud.visible{display:flex;}
+.hud-title{font-family:'Cinzel',serif;font-size:10px;letter-spacing:6px;color:var(--accent-gold);opacity:.5;text-transform:uppercase;}
+.hud-btns{display:flex;gap:12px;}
+.hud-btn{background:none;border:1px solid rgba(200,169,110,.2);color:var(--ink-dim);font-family:'Noto Serif TC',serif;font-size:11px;letter-spacing:3px;padding:6px 14px;cursor:pointer;transition:all .3s;}
+.hud-btn:hover{border-color:var(--accent-gold);color:var(--accent-gold);}
+
+/* ── BANNER ── */
+#banner{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;z-index:25;opacity:0;transition:opacity 1s;pointer-events:none;}
+#banner.show{opacity:1;}
+.bn-pre{font-family:'Cinzel',serif;font-size:10px;letter-spacing:8px;color:var(--accent-gold);text-transform:uppercase;margin-bottom:10px;}
+.bn-title{font-size:clamp(20px,4vw,36px);letter-spacing:10px;color:var(--ink);font-weight:300;}
+.bn-en{margin-top:8px;font-family:'Cinzel',serif;font-size:11px;letter-spacing:4px;color:var(--ink-faint);}
+
+/* ── CAPTION (full screen text) ── */
+#caption-box{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;z-index:20;pointer-events:none;opacity:0;transition:opacity 1s;max-width:640px;width:90%;}
+#caption-box.show{opacity:1;}
+#caption-text{font-size:15px;letter-spacing:4px;line-height:2.5;color:var(--ink-dim);font-style:italic;}
+
+/* ── DIALOGUE BOX ── */
+#speaker-box{position:fixed;bottom:195px;left:60px;z-index:20;opacity:0;transition:opacity .3s;}
+#speaker-box.visible{opacity:1;}
+#speaker-name{font-size:14px;letter-spacing:5px;color:var(--accent-gold);padding:4px 16px;border-left:2px solid var(--accent-gold);background:rgba(8,10,18,.75);}
+#dlg{position:fixed;bottom:30px;left:40px;right:40px;min-height:130px;background:var(--dialogue-bg);border:1px solid rgba(200,169,110,.18);border-top:1px solid rgba(200,169,110,.35);padding:24px 36px;z-index:20;backdrop-filter:blur(8px);display:none;cursor:pointer;transition:border-color .3s;}
+#dlg.visible{display:block;}
+#dlg::before{content:'';position:absolute;top:0;left:40px;right:40px;height:1px;background:linear-gradient(to right,transparent,var(--accent-gold),transparent);}
+#dlg-text{font-size:16px;line-height:2.1;letter-spacing:2px;color:var(--ink);min-height:60px;}
+#dlg-text.narr{color:var(--ink-dim);font-style:italic;font-size:14px;letter-spacing:3px;}
+.next-arrow{position:absolute;bottom:16px;right:24px;color:var(--accent-gold);font-size:12px;animation:arrowB 1.2s ease-in-out infinite;opacity:0;transition:opacity .3s;}
+.next-arrow.show{opacity:1;}
+@keyframes arrowB{0%,100%{transform:translateY(0);}50%{transform:translateY(4px);}}
+
+/* ── LOG ── */
+#log-panel{position:fixed;inset:0;z-index:60;background:rgba(4,6,12,.97);display:none;flex-direction:column;padding:60px 10%;overflow-y:auto;}
+#log-panel.visible{display:flex;}
+.log-hdr{font-family:'Cinzel',serif;font-size:11px;letter-spacing:8px;color:var(--accent-gold);text-transform:uppercase;margin-bottom:30px;text-align:center;}
+.log-entry{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid rgba(200,169,110,.08);animation:lfade .4s ease forwards;}
+@keyframes lfade{from{opacity:0;transform:translateX(-8px);}to{opacity:1;transform:translateX(0);}}
+.log-spk{font-size:11px;letter-spacing:4px;color:var(--accent-gold);margin-bottom:6px;}
+.log-txt{font-size:14px;line-height:2;letter-spacing:2px;color:var(--ink-dim);}
+.log-txt.narr{font-style:italic;color:var(--ink-faint);}
+.log-close{position:fixed;top:24px;right:40px;background:none;border:1px solid rgba(200,169,110,.2);color:var(--ink-dim);font-family:'Noto Serif TC',serif;font-size:12px;letter-spacing:4px;padding:8px 20px;cursor:pointer;transition:all .3s;}
+.log-close:hover{border-color:var(--accent-gold);color:var(--accent-gold);}
+
+/* ── FADE ── */
+#fade{position:fixed;inset:0;z-index:40;background:#060810;opacity:0;pointer-events:none;transition:opacity .8s;}
+#fade.in{opacity:1;pointer-events:all;}
 </style>
 </head>
 <body>
 
-<div id="menu">
-    <h1>一千零一個月夜</h1>
-    <button onclick="start()">開始遊戲</button>
-    <button onclick="showLog()">對話紀錄</button>
+<div id="starfield"></div>
+<div id="moon"></div>
+<div id="grass"></div>
+
+<!-- Brother figure (sitting, arm raised) -->
+<div class="figure" id="fig-brother">
+<svg viewBox="0 0 120 220" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="60" cy="202" rx="44" ry="9" fill="rgba(10,12,20,.5)"/>
+  <rect x="40" y="132" width="40" height="63" rx="8" fill="#1a1e30"/>
+  <circle cx="60" cy="112" r="22" fill="#1e2235"/>
+  <path d="M38,102 Q45,83 60,86 Q75,83 82,102 Q80,89 60,88 Q40,89 38,102" fill="#0d1020"/>
+  <line x1="80" y1="152" x2="112" y2="120" stroke="#1e2235" stroke-width="12" stroke-linecap="round"/>
+  <circle cx="113" cy="118" r="8" fill="#1e2235"/>
+  <rect x="38" y="191" width="18" height="14" rx="5" fill="#1a1e30"/>
+  <rect x="62" y="191" width="18" height="14" rx="5" fill="#1a1e30"/>
+</svg>
 </div>
 
-<div id="game" style="display:none;">
-    <div id="textBox">
-        <div id="name"></div>
-        <div id="text"></div>
-        <div id="choices"></div>
-        <button onclick="next()">下一句</button>
-        <button onclick="showLog()">紀錄</button>
+<!-- Sister figure (standing, hands on hips) -->
+<div class="figure" id="fig-sister">
+<svg viewBox="0 0 120 260" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="60" cy="250" rx="30" ry="8" fill="rgba(10,12,20,.5)"/>
+  <path d="M35,182 Q30,232 25,250 L95,250 Q90,232 85,182Z" fill="#1e2235"/>
+  <rect x="38" y="122" width="44" height="64" rx="8" fill="#1e2235"/>
+  <circle cx="60" cy="102" r="22" fill="#1e2235"/>
+  <!-- silver hair -->
+  <path d="M38,97 Q45,74 60,77 Q75,74 82,97" fill="rgba(210,220,245,.14)"/>
+  <path d="M38,97 Q35,112 38,132 Q42,110 42,97" fill="rgba(210,220,245,.11)"/>
+  <path d="M82,97 Q85,112 82,132 Q78,110 78,97" fill="rgba(210,220,245,.11)"/>
+  <!-- braid -->
+  <path d="M71,124 Q76,148 73,178 Q71,162 66,157 Q69,150 73,137 Q74,130 71,124" fill="rgba(210,220,245,.1)"/>
+  <!-- red ribbon -->
+  <circle cx="72" cy="124" r="3.5" fill="rgba(200,70,70,.65)"/>
+  <!-- arms on hips -->
+  <circle cx="28" cy="158" r="7" fill="#1e2235"/>
+  <circle cx="92" cy="158" r="7" fill="#1e2235"/>
+</svg>
+</div>
+
+<!-- TITLE -->
+<div id="title-screen">
+  <div class="t-label">A Visual Novel</div>
+  <div class="t-main">一千零一個月夜</div>
+  <div class="t-sub">One Thousand and One Moonlit Nights</div>
+  <div class="t-div"></div>
+  <ul class="menu-list">
+    <li><button class="menu-btn" onclick="openChapterSelect()">開始閱讀</button></li>
+    <li><button class="menu-btn" onclick="openChapterSelect()">選擇章節</button></li>
+  </ul>
+</div>
+
+<!-- CHAPTER SELECT -->
+<div id="chapter-screen">
+  <div class="ch-label">Chapter Select ── 選擇章節</div>
+  <div class="ch-grid">
+    <div class="ch-card" onclick="startGame(0)">
+      <div class="cn">Prologue</div>
+      <div class="cname">楔子<br>我們的星空</div>
+      <div class="cdesc">夏夜草地，兄妹仰望繁星，談論命運、彗星與月亮。</div>
     </div>
+    <div class="ch-card" onclick="startGame(1)">
+      <div class="cn">Chapter I · 第一節</div>
+      <div class="cname">瘋子、天才、幸運兒</div>
+      <div class="cdesc">月神殿成年禮，圖榭的最後一天。</div>
+    </div>
+    <div class="ch-card locked">
+      <div class="cn">Chapter I · 第二節以後</div>
+      <div class="cname">即將到來<br>Coming Soon</div>
+      <div class="cdesc">請待續……</div>
+    </div>
+  </div>
+  <button class="back-btn" onclick="backToTitle()">◂ 返回主選單</button>
 </div>
 
-<div id="log"></div>
+<!-- GAME -->
+<div id="game-screen">
+  <div id="hud">
+    <div class="hud-title" id="hud-label">一千零一個月夜</div>
+    <div class="hud-btns">
+      <button class="hud-btn" onclick="toggleLog()">對話紀錄</button>
+      <button class="hud-btn" onclick="backToChapters()">返回章節</button>
+    </div>
+  </div>
+  <div id="banner">
+    <div class="bn-pre" id="bn-pre"></div>
+    <div class="bn-title" id="bn-title"></div>
+    <div class="bn-en" id="bn-en"></div>
+  </div>
+  <div id="caption-box"><div id="caption-text"></div></div>
+  <div id="speaker-box"><div id="speaker-name"></div></div>
+  <div id="dlg" onclick="nextScene()">
+    <div id="dlg-text"></div>
+    <div class="next-arrow" id="next-arrow">▼</div>
+  </div>
+</div>
+
+<!-- LOG -->
+<div id="log-panel">
+  <button class="log-close" onclick="toggleLog()">✕ 關閉</button>
+  <div class="log-hdr">對話紀錄 ── Dialogue Log</div>
+  <div id="log-entries"></div>
+</div>
+
+<div id="fade"></div>
 
 <script>
-let story = [
-    {name:"旁白", text:"夜空澄澈，繁星點點。"},
-    {name:"旁白", text:"微風吹過草地，發出細碎的沙沙聲。"},
-    {name:"旁白", text:"這是一個涼爽而寧靜的夏夜。"},
-    
-    {name:"少女", text:"哥哥，你知道流星為什麼會墜落嗎？"},
-    {name:"少年", text:"萬有引力。"},
-    {name:"少女", text:"……你好不浪漫喔。"},
-    
-    {name:"旁白", text:"少女嘟起嘴，而少年漫不經心地拔起一根草把玩。"},
-    
-    {name:"少女", text:"有人說，流星是沿著命運的軌跡墜落的。"},
-    {name:"少年", text:"……鬼才相信命運咧。"},
-    
-    {name:"少女", text:"那，你聽說過彗星嗎？"},
-    {name:"少年", text:"啊？什麼星？灰星？"},
-    {name:"少女", text:"彗星啦！哥哥你都沒在聽！"},
-    
-    {name:"旁白", text:"她站起身，紅絲帶與裙擺在風中輕輕晃動。"},
-    
-    {name:"少年", text:"好啦好啦，我錯了。不過我真的沒聽過。"},
-    
-    {name:"少女", text:"『逆行的訪客』，說書人是這樣說的。"},
-    {name:"少女", text:"劃過天空之後，會逆著軌跡離開的星——那就是彗星。"},
-    
-    {name:"少年", text:"那妳說，這代表什麼？"},
-    
-    {name:"旁白", text:"少年向夜空伸出手，星光在指縫間微微閃爍。"},
-    
-    {name:"少女", text:"如果每個人都是一顆星……"},
-    {name:"少女", text:"那我要當逆著命運而行的彗星！"},
-    
-    {name:"少年", text:"那我選月亮。"},
-    
-    {name:"少女", text:"欸？？？"},
-    {name:"少女", text:"月亮才不是星星吧！？"},
-    
-    {name:"少年", text:"只是離我們近了一點而已。"},
-    
-    {name:"旁白", text:"他用手指圈住夜空中的滿月。"},
-    
-    {name:"少年", text:"不管星空怎麼變，月亮一直都在。"},
-    {name:"少年", text:"在外工作的爸爸，現在應該也在看同一個月亮。"},
-    
-    {name:"少年", text:"我想成為那樣的存在。"},
-    {name:"少年", text:"在黑夜中，指引方向的光。"},
-    
-    {name:"少女", text:"……聽起來好像英雄喔。"},
-    
-    {name:"旁白", text:"少年輕笑。"},
-    
-    {name:"旁白", text:"他不知道——"},
-    {name:"旁白", text:"這將是他最後一個無憂無慮的月夜。"},
-    
-    {name:"旁白", text:"而所謂的英雄，也從來不如月亮那般純白。"},
-    {name:"旁白", text:"因為——從未有人見過月亮的另一面。"}
+// ── STARFIELD ──
+const sf = document.getElementById('starfield');
+for(let i=0;i<210;i++){
+  const s=document.createElement('div'); s.className='star';
+  const sz=Math.random()*2.5+.5;
+  s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*75}%;--op:${Math.random()*.5+.2};--dur:${Math.random()*4+2}s;--delay:-${Math.random()*5}s;`;
+  sf.appendChild(s);
+}
+for(let i=0;i<70;i++){
+  const s=document.createElement('div'); s.className='star';
+  const sz=Math.random()*1.5+.3;
+  s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*30+35}%;top:${Math.random()*30+5}%;--op:${Math.random()*.3+.1};--dur:${Math.random()*5+3}s;--delay:-${Math.random()*6}s;background:rgba(180,190,255,.8);`;
+  sf.appendChild(s);
+}
+for(let i=0;i<3;i++){
+  const ss=document.createElement('div'); ss.className='shooting-star';
+  ss.style.cssText=`left:${Math.random()*60+10}%;top:${Math.random()*20+5}%;animation-delay:${i*4+Math.random()*3}s;animation-duration:${Math.random()*3+5}s;`;
+  sf.appendChild(ss);
+}
+setInterval(()=>{
+  const w=document.createElement('div'); w.className='wind-particle';
+  w.style.cssText=`width:${Math.random()*200+80}px;top:${Math.random()*60+20}%;animation-duration:${Math.random()*4+3}s;animation-delay:${Math.random()*2}s;`;
+  document.body.appendChild(w);
+  setTimeout(()=>w.remove(), 8000);
+}, 1800);
+
+// ── SNOW ──
+let snowOn=false;
+function startSnow(){
+  if(snowOn) return; snowOn=true;
+  for(let i=0;i<16;i++){
+    const s=document.createElement('div'); s.className='snowflake';
+    s.textContent='❄';
+    s.style.cssText=`left:${Math.random()*100}%;animation-duration:${Math.random()*6+5}s;animation-delay:-${Math.random()*8}s;font-size:${Math.random()*8+8}px;opacity:${Math.random()*.4+.15};`;
+    document.getElementById('snow-layer').appendChild(s);
+  }
+}
+function stopSnow(){
+  snowOn=false;
+  document.getElementById('snow-layer').innerHTML='';
+}
+// create snow layer
+const snl=document.createElement('div'); snl.id='snow-layer'; document.body.appendChild(snl);
+
+// ── CHAPTER DATA ──
+const chapters = [
+
+// ─── 0: PROLOGUE ───
+[
+  {t:'banner', pre:'Prologue', title:'我們的星空', en:'Our Starry Sky'},
+  {t:'caption', text:'盛夏之夜，野外草地。\n微風輕拂，四周傳來沙沙的草聲。繁星鋪滿天空。'},
+  {t:'dlg', spk:'少女', text:'哥哥，你知道流星為什麼會墜落嗎？', char:'sister'},
+  {t:'dlg', spk:'少年', text:'萬有引力。', char:'brother'},
+  {t:'dlg', spk:'少女', text:'……你好不浪漫喔。', char:'sister'},
+  {t:'narr', text:'少女嘟起嘴，瞥見少年漫不經心地拔起身邊一根草，在指間把玩。'},
+  {t:'dlg', spk:'少女', text:'有人說，流星是沿著命運的軌跡墜落的。', char:'sister'},
+  {t:'dlg', spk:'少年', text:'……鬼才相信命運咧。', char:'brother'},
+  {t:'narr', text:'他懶懶地把手裡的草對折、扔到一旁。'},
+  {t:'dlg', spk:'少女', text:'那，你聽說過彗星嗎？', char:'sister'},
+  {t:'dlg', spk:'少年', text:'啊？什麼星？灰星？', char:'brother'},
+  {t:'dlg', spk:'少女', text:'彗星啦！哥哥，你都沒認真聽我說話！', char:'sister'},
+  {t:'narr', text:'少女霍地站了起來，雙手插腰。\n臉側用紅絲帶綁好的麻花辮與裙擺隨風搖曳，輕輕顫動。'},
+  {t:'dlg', spk:'少年', text:'對不起，我錯了……\n不過，我是真沒聽過彗星。', char:'brother'},
+  {t:'narr', text:'少年撐起身，抓了抓頭，臉上帶著幾分不好意思。\n（妹妹大概又去聽了村外的吟遊詩人說書了。）'},
+  {t:'dlg', spk:'少女', text:'嗯！『逆行的訪客』——\n在劃過天際之後，會逆著運行軌跡離開天空的星星，就是彗星喔！\n上次說書的大姊姊是這樣說的啊。', char:'sister'},
+  {t:'dlg', spk:'少年', text:'那妳說，這又代表什麼呢？', char:'brother'},
+  {t:'narr', text:'少年向天空攤開手，繁星在他指縫間微微閃爍。'},
+  {t:'dlg', spk:'少女', text:'如果每個人，都代表空中的一顆星星……\n那我要當宛如逆著命運而行的彗星！', char:'sister'},
+  {t:'dlg', spk:'少年', text:'是我的話，我要當月亮。', char:'brother'},
+  {t:'dlg', spk:'少女', text:'欸？欸欸——！？', char:'sister'},
+  {t:'narr', text:'兩人同時開口，少女愣了一瞬，然後傻眼地看著她的哥哥。'},
+  {t:'dlg', spk:'少女', text:'哥哥作弊～！月亮才不是星星的一種吧！？', char:'sister'},
+  {t:'dlg', spk:'少年', text:'哪有，月亮只是離我們近了點。', char:'brother'},
+  {t:'narr', text:'少年把大拇指和食指圈成一個圓，圍住空中的滿月。'},
+  {t:'dlg', spk:'少年', text:'妳看，這月亮啊——\n不管星星在四季怎麼變化，它始終都在那裡，對吧？', char:'brother'},
+  {t:'dlg', spk:'少女', text:'所以……哥哥你想長生不老！？', char:'sister'},
+  {t:'dlg', spk:'少年', text:'蛤？我還沒講完啦！', char:'brother'},
+  {t:'narr', text:'少年傷腦筋地摸了摸額頭，抬頭望著夜空，繼續道——'},
+  {t:'dlg', spk:'少年', text:'月亮雖然不比太陽耀眼，但在夜空中，它是最能指引人方向的星體。\n像現在在外地工作的爸爸，應該也跟我們在同一片星空下，看著同一個月亮。', char:'brother'},
+  {t:'dlg', spk:'少年', text:'我想要成為月亮——\n照亮路，指引人的月亮。\n在迷路時會讓妳想起我，在黑夜裡點亮星空——\n點亮我們的星空。', char:'brother'},
+  {t:'caption', text:'夜幕上繁星點點，遠方銀河中微光一閃一滅。\n浩瀚的景象令人嘆為觀止，\n讓兄妹二人暫時停下了交談。'},
+  {t:'dlg', spk:'少女', text:'不過哥哥，你的志向還真是偉大耶。\n感覺就好像……童話故事裡的英雄一樣？', char:'sister'},
+  {t:'dlg', spk:'少年', text:'呵呵，也許吧。', char:'brother'},
+  {t:'caption', text:'少年此刻並不知道，\n這將是他能保有純真的最後一個月夜。\n\n而「英雄」也不如天上的月一樣純白明亮……\n\n畢竟，從來沒有人看過月亮的另一面。'},
+  {t:'end'}
+],
+
+// ─── 1: CHAPTER I SEC.1 ───
+[
+  {t:'banner', pre:'Chapter I · 第一節', title:'瘋子、天才、幸運兒', en:'Madman · Genius · Lucky Fool', snow:true},
+  {t:'narr', text:'圖榭再也沒有想起那一夜。\n但不知為何，他現在卻笑得比孩童還要燦爛。\n\n——那是詭計得逞的笑容。'},
+  {t:'dlg', spk:'祭司', text:'圖榭、你他媽的！現在、立刻、馬上、就給我滾出去！\n滾出這座月神殿！！', char:'none'},
+  {t:'dlg', spk:'圖榭', text:'祭司大人，說粗話有損您威嚴啊。', char:'brother'},
+  {t:'dlg', spk:'祭司', text:'少在那邊跟我耍嘴皮子！圖榭先生，九年——\n你知道嗎，我忍你這個死小鬼已經過了九年了！\n從今天開始，你也別想再擁有月神使的資格——', char:'none'},
+  {t:'dlg', spk:'圖榭', text:'啊，那我就恭敬不如從命囉。', char:'brother'},
+  {t:'narr', text:'梅洛特王國近郊，月神殿的莊嚴大殿裡。\n方才被祭司稱作「圖榭」的白髮青年不慌不忙從臺階上跳了下去，\n暗灰色瞳孔中滿是輕鬆的笑意。'},
+  {t:'narr', text:'他扯了扯純白制服披風上銀色扣環——\n解開的披風隨著右手向後一甩，落在一堆藍白色瓷器碎片之上。\n\n主打的就是一個，瀟灑。'},
+  {t:'dlg', spk:'同期神使', text:'天啊，圖榭這傢伙……我果然沒看錯人。\n多年來我一直覺得他腦子不正常，如今終於發瘋了嗎。', char:'none'},
+  {t:'dlg', spk:'羅德斯', text:'切，真是服了他了。不但砸了儀式用的儀器、和祭司大人說話沒大沒小，\n還把月神使身分的象徵當什麼東西扔了。\n月神使資格這麼好拿的話，我那笨弟弟大概也能當神使，哈。', char:'none'},
+  {t:'narr', text:'誰來當神使是由神明、還有體內元素粒子的適性決定的。\n換句話說，月神大人就算想選一個不敬神、個性混帳的瘋子當神使，也沒人敢說一句話。\n\n圖榭就是這個瘋子。'},
+  {t:'narr', text:'從九歲那年來到月神殿開始，圖榭在這裡就沒一個真正的朋友。\n他從不理睬祈禱文上的半個字，甚至祭司大人在講解月神教義時，沒一回是醒著的。\n\n最離譜的是他在神殿歷史課上的發言——\n\n「祭司大人，為什麼魔神戰爭時月神不自己下來打仗，偏要派我們這些『神使』呢？」\n\n這句問題給圖榭賺來了足足兩個月的禁閉。'},
+  {t:'narr', text:'雖然圖榭在月神殿中惡名昭彰，但在整個神殿裡，沒人敢惹他。\n\n因為圖榭這傢伙不僅僅是個瘋子，還是個可惡的天才。'},
+  {t:'narr', text:'其實也沒有多天才——圖榭就只是一次學全了兩種月神流的刀法而已。\n\n第一種，「望月」流，以靜為動，講求速度與力量兼具，招式美麗得如舞蹈一般。\n第二種，「朔月」流，肅殺狠厲，刀刀殺招，精通者甚至能練到一刀斃命的程度。\n\n成為正式月神使只需要通過其中一種的測驗，就可以了。'},
+  {t:'narr', text:'為什麼還要刻意花上千個夜晚練習，\n即使手掌磨破流血、被竹刀砍得手臂發麻、折斷幾百把訓練用刀——\n\n也要一次練成兩種流派？'},
+  {t:'dlg', spk:'祭司', text:'圖榭！你給我站住。', char:'none'},
+  {t:'dlg', spk:'圖榭', text:'嗯？祭司大人，您剛才那副口氣不是要趕我走嗎？\n怎麼就突然回心轉意了。', char:'brother'},
+  {t:'dlg', spk:'祭司', text:'我只是要告知你，我代表月神殿，今天會把你的所做所為如實轉告艾利安大人。\n至於他要怎麼處置你……', char:'none'},
+  {t:'dlg', spk:'圖榭', text:'那個人要怎麼處置圖榭．馮．德利特干我什麼事。\n我名字就叫圖榭。你講的那什麼，跟我有關嗎？', char:'brother'},
+  {t:'dlg', spk:'祭司', text:'你、你……！你個忘恩負義的東西，是這樣說你義父大人的嗎！！', char:'none'},
+  {t:'dlg', spk:'圖榭', text:'沒我的事我就要走了啊，祭司大人，你們自己保重。', char:'brother'},
+  {t:'narr', text:'「碰！」\n\n神殿大門重重關上，留下比圖榭的發言還更措手不及的眾人。'},
+  {t:'caption', text:'神殿外。'},
+  {t:'dlg', spk:'圖榭', text:'呼，自由的空氣。\n果然，在神殿這種鬼地方繼續待下去早晚會悶死。', char:'brother'},
+  {t:'narr', text:'（不過，總算不用再活在那混帳的陰影底下了。）\n\n那混帳，自然是指艾利安．馮．德利特。\n帝國的英雄。\n第四百屆「勇者選拔」脫穎而出的年少天才，該屆冠軍。\n帝國聯軍如今的將軍。'},
+  {t:'narr', text:'就是因為義父大人這樣的地位和成就，\n圖榭也被神殿裡的同儕們冠上了「不知感恩的幸運兒」這樣的名號。\n\n連到神殿的第一天，照顧圖榭的學徒說的第一句話都是——\n「心懷感激吧！你可是被那個艾利安大人給收為義子了啊！恭喜你！」\n\n語氣興奮得像他中了帝國彩票頭獎一樣。\n圖榭可不覺得這是件值得慶祝的事。'},
+  {t:'narr', text:'那一天，如果不是艾利安，圖榭的故鄉就不會在戰火中毀於一旦。\n\n如果不是他，我會死在那一天。\n如果不是他，媽媽就不會死在那一夜。\n如果不是他，妹妹就不會跟我失散。\n我也能……再見到爸爸一面。'},
+  {t:'narr', text:'神殿的人給過圖榭不少「稱號」。\n有人暗地裡罵他：「瘋子。」\n也有人見了他的才能，喚他，「天才。」\n更有人咬牙切齒地說他是：「幸運兒。」\n\n（幸運兒。呵呵，呵呵呵呵。）'},
+  {t:'narr', text:'圖榭一跑一蹬，沿著之前研究好的小徑離開神殿、下了山。\n\n（接下來，就是讓我九年來的計畫踏出第一步的時候了。）\n\n他要接近那個男人。揭開月的陰影面。\n\n艾利安擅長的，正是「朔月」流的刀法——\n這就是圖榭學習兩種流派的原因。'},
+  {t:'narr', text:'第一步，是向西行，在梅洛特王國的西部關口，搭上通往帝國王都的列車。\n\n為了接近那個男人，得先成為帝國的士兵才行。'},
+  {t:'narr', text:'（我想要成為月亮，照亮路、指引人的月亮。）\n\n某個孩童的願望在腦中一閃而逝。\n\n（該死的，現在想那個做什麼。我得找路標。路標……）'},
+  {t:'dlg', spk:'車夫', text:'那邊的先生！讓開！請你讓開！！！啊啊啊啊啊啊！！！！', char:'none'},
+  {t:'narr', text:'圖榭站在小路的中央，朝聲音傳來的方向回過頭。\n\n用嵐晶石驅動的中型貨運車——\n根本沒給他半秒反應的時間。'},
+  {t:'dlg', spk:'車夫', text:'救命啊潔法小姐我控制不住方向了啊啊啊啊！！', char:'none'},
+  {t:'narr', text:'耳邊最後傳來的是慌亂到了極點的少年聲音。\n\n甚至圖榭都不知道自己到底是被車輪碾過去了呢，還是被撞飛了呢……\n\n眼前全黑。\n\n難道連復仇都還沒踏出半步，就要先轉生了嗎！？'},
+  {t:'caption', text:'── 待續 ──'},
+  {t:'end'}
+]
 ];
 
-let index = 0;
-let log = [];
+// ── STATE ──
+let curChap=0, curScene=0, isTyping=false, typeTimer=null, fullText='', log=[];
 
-function start(){
-    document.getElementById("menu").style.display="none";
-    document.getElementById("game").style.display="flex";
-    next();
+function $id(id){return document.getElementById(id);}
+
+// ── NAV ──
+function fadeScreen(show, cb){
+  const f=$id('fade');
+  if(show){f.classList.add('in'); setTimeout(()=>cb&&cb(), 800);}
+  else{f.classList.remove('in'); setTimeout(()=>cb&&cb(), 800);}
+}
+function openChapterSelect(){
+  fadeScreen(true,()=>{
+    $id('title-screen').classList.add('fade-out');
+    setTimeout(()=>{ $id('title-screen').style.display='none'; $id('chapter-screen').classList.add('visible'); fadeScreen(false); }, 400);
+  });
+}
+function backToTitle(){
+  fadeScreen(true,()=>{
+    $id('chapter-screen').classList.remove('visible');
+    $id('title-screen').style.display='';
+    $id('title-screen').classList.remove('fade-out');
+    fadeScreen(false);
+  });
+}
+function backToChapters(){
+  fadeScreen(true,()=>{
+    $id('game-screen').classList.remove('visible');
+    $id('hud').classList.remove('visible');
+    $id('chapter-screen').classList.add('visible');
+    $id('fig-brother').classList.remove('visible');
+    $id('fig-sister').classList.remove('visible');
+    $id('dlg').classList.remove('visible');
+    $id('speaker-box').classList.remove('visible');
+    $id('caption-box').classList.remove('show');
+    $id('banner').classList.remove('show');
+    stopSnow();
+    $id('moon').style.opacity='1';
+    fadeScreen(false);
+  });
+}
+function startGame(idx){
+  curChap=idx; curScene=0; log=[];
+  $id('log-entries').innerHTML='';
+  fadeScreen(true,()=>{
+    $id('chapter-screen').classList.remove('visible');
+    $id('game-screen').classList.add('visible');
+    $id('hud').classList.add('visible');
+    fadeScreen(false,()=>{ setTimeout(showScene, 300); });
+  });
 }
 
-function next(){
-    if(index >= story.length) return;
-    
-    let line = story[index];
-    document.getElementById("name").innerText = line.name;
-    document.getElementById("text").innerText = line.text;
-    
-    log.push(line.name + "： " + line.text);
-    
-    index++;
+// ── SCENE ──
+function showScene(){
+  const ch=chapters[curChap];
+  if(!ch||curScene>=ch.length) return;
+  const s=ch[curScene];
+
+  $id('caption-box').classList.remove('show');
+  $id('dlg').classList.remove('visible');
+  $id('speaker-box').classList.remove('visible');
+  $id('banner').classList.remove('show');
+  $id('next-arrow').classList.remove('show');
+  if(typeTimer){clearInterval(typeTimer);typeTimer=null;}
+
+  if(s.t==='banner'){
+    $id('bn-pre').textContent=s.pre||'';
+    $id('bn-title').textContent=s.title||'';
+    $id('bn-en').textContent=s.en||'';
+    $id('banner').classList.add('show');
+    if(s.snow) startSnow(); else stopSnow();
+    setTimeout(()=>{ $id('banner').classList.remove('show'); curScene++; setTimeout(showScene,600); }, 3200);
+    return;
+  }
+  if(s.t==='end'){
+    $id('caption-box').classList.add('show');
+    $id('caption-text').textContent='─── 終 ───';
+    setTimeout(()=>{ $id('caption-box').classList.remove('show'); backToChapters(); }, 2800);
+    return;
+  }
+  if(s.t==='caption'){
+    $id('caption-text').textContent='';
+    $id('caption-box').classList.add('show');
+    typeStr($id('caption-text'), s.text, ()=>{ setTimeout(()=>{ curScene++; showScene(); }, 2800); });
+    logAdd('', s.text, true);
+    dimFigures();
+    return;
+  }
+  if(s.t==='narr'){
+    $id('dlg').classList.add('visible');
+    $id('dlg-text').className='narr';
+    $id('speaker-box').classList.remove('visible');
+    fullText=s.text;
+    startTyping($id('dlg-text'), s.text);
+    logAdd('', s.text, true);
+    dimFigures();
+    return;
+  }
+  if(s.t==='dlg'){
+    $id('dlg').classList.add('visible');
+    $id('dlg-text').className='';
+    $id('speaker-name').textContent=s.spk;
+    $id('speaker-box').classList.add('visible');
+    fullText=s.text;
+    startTyping($id('dlg-text'), s.text);
+    logAdd(s.spk, s.text, false);
+    lightFigure(s.char);
+    return;
+  }
 }
 
-function showLog(){
-    let logDiv = document.getElementById("log");
-    logDiv.style.display = logDiv.style.display === "none" ? "block" : "none";
-    logDiv.innerHTML = log.join("<br>");
+function lightFigure(char){
+  const br=$id('fig-brother'), si=$id('fig-sister');
+  // For ch1 we hide sister figure
+  if(curChap===1){
+    br.classList.add('visible');
+    si.classList.remove('visible');
+    br.style.filter=char==='brother'
+      ?'drop-shadow(0 0 24px rgba(150,180,255,.3)) brightness(1.1)'
+      :'brightness(.4)';
+    return;
+  }
+  br.classList.add('visible'); si.classList.add('visible');
+  br.style.filter=char==='brother'?'drop-shadow(0 0 24px rgba(150,180,255,.3)) brightness(1.1)':'brightness(.4)';
+  si.style.filter=char==='sister'?'drop-shadow(0 0 24px rgba(200,190,255,.3)) brightness(1.1)':'brightness(.4)';
 }
+function dimFigures(){
+  [$id('fig-brother'),$id('fig-sister')].forEach(f=>{
+    if(curChap===1){f.classList.remove('visible');}
+    else{if(curScene>1){f.classList.add('visible');} f.style.filter='brightness(.3)';}
+  });
+}
+
+function startTyping(el, text){
+  if(typeTimer){clearInterval(typeTimer);typeTimer=null;}
+  isTyping=true; let i=0; el.textContent='';
+  typeTimer=setInterval(()=>{
+    i++; el.textContent=text.slice(0,i);
+    if(i>=text.length){ clearInterval(typeTimer); typeTimer=null; isTyping=false; $id('next-arrow').classList.add('show'); }
+  }, 42);
+}
+function typeStr(el, text, cb){
+  if(typeTimer){clearInterval(typeTimer);typeTimer=null;}
+  let i=0; el.textContent='';
+  typeTimer=setInterval(()=>{ i++; el.textContent=text.slice(0,i); if(i>=text.length){clearInterval(typeTimer);typeTimer=null;cb&&cb();} }, 52);
+}
+function nextScene(){
+  if(isTyping){ if(typeTimer){clearInterval(typeTimer);typeTimer=null;} isTyping=false; $id('dlg-text').textContent=fullText; $id('next-arrow').classList.add('show'); return; }
+  curScene++; showScene();
+}
+
+// ── LOG ──
+function logAdd(spk, text, isNarr){
+  log.push({spk,text,isNarr});
+  const en=$id('log-entries');
+  const d=document.createElement('div'); d.className='log-entry';
+  if(spk) d.innerHTML=`<div class="log-spk">${spk}</div><div class="log-txt">${text.replace(/\n/g,'<br>')}</div>`;
+  else d.innerHTML=`<div class="log-txt narr">${text.replace(/\n/g,'<br>')}</div>`;
+  en.appendChild(d);
+}
+function toggleLog(){
+  const lp=$id('log-panel');
+  lp.classList.toggle('visible');
+  if(lp.classList.contains('visible')) lp.scrollTop=lp.scrollHeight;
+}
+
+// ── KEYS ──
+document.addEventListener('keydown',e=>{
+  if($id('log-panel').classList.contains('visible')){if(e.code==='Escape')toggleLog();return;}
+  if(e.code==='Space'||e.code==='Enter'){e.preventDefault();if($id('game-screen').classList.contains('visible'))nextScene();}
+  if(e.code==='Escape'&&$id('game-screen').classList.contains('visible'))backToChapters();
+});
 </script>
-
 </body>
 </html>
