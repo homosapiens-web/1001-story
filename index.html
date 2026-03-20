@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>一千零一個月夜</title>
+<style>
+body {
+    margin: 0;
+    font-family: sans-serif;
+    background: black;
+    color: white;
+}
+#game {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    background: linear-gradient(to top, #000 40%, #111);
+}
+#textBox {
+    background: rgba(0,0,0,0.7);
+    padding: 20px;
+}
+#name {
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+#choices button {
+    margin: 5px;
+}
+#menu {
+    position: absolute;
+    top: 40%;
+    width: 100%;
+    text-align: center;
+}
+button {
+    padding: 10px 20px;
+    font-size: 16px;
+}
+#log {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 30%;
+    height: 100%;
+    background: rgba(0,0,0,0.9);
+    overflow-y: auto;
+    display: none;
+}
+</style>
+</head>
+<body>
+
+<div id="menu">
+    <h1>一千零一個月夜</h1>
+    <button onclick="start()">開始遊戲</button>
+    <button onclick="showLog()">對話紀錄</button>
+</div>
+
+<div id="game" style="display:none;">
+    <div id="textBox">
+        <div id="name"></div>
+        <div id="text"></div>
+        <div id="choices"></div>
+        <button onclick="next()">下一句</button>
+        <button onclick="showLog()">紀錄</button>
+    </div>
+</div>
+
+<div id="log"></div>
+
+<script>
+let story = [
+    {name:"旁白", text:"夜空澄澈，繁星點點。"},
+    {name:"旁白", text:"微風吹過草地，發出細碎的沙沙聲。"},
+    {name:"旁白", text:"這是一個涼爽而寧靜的夏夜。"},
+    
+    {name:"少女", text:"哥哥，你知道流星為什麼會墜落嗎？"},
+    {name:"少年", text:"萬有引力。"},
+    {name:"少女", text:"……你好不浪漫喔。"},
+    
+    {name:"旁白", text:"少女嘟起嘴，而少年漫不經心地拔起一根草把玩。"},
+    
+    {name:"少女", text:"有人說，流星是沿著命運的軌跡墜落的。"},
+    {name:"少年", text:"……鬼才相信命運咧。"},
+    
+    {name:"少女", text:"那，你聽說過彗星嗎？"},
+    {name:"少年", text:"啊？什麼星？灰星？"},
+    {name:"少女", text:"彗星啦！哥哥你都沒在聽！"},
+    
+    {name:"旁白", text:"她站起身，紅絲帶與裙擺在風中輕輕晃動。"},
+    
+    {name:"少年", text:"好啦好啦，我錯了。不過我真的沒聽過。"},
+    
+    {name:"少女", text:"『逆行的訪客』，說書人是這樣說的。"},
+    {name:"少女", text:"劃過天空之後，會逆著軌跡離開的星——那就是彗星。"},
+    
+    {name:"少年", text:"那妳說，這代表什麼？"},
+    
+    {name:"旁白", text:"少年向夜空伸出手，星光在指縫間微微閃爍。"},
+    
+    {name:"少女", text:"如果每個人都是一顆星……"},
+    {name:"少女", text:"那我要當逆著命運而行的彗星！"},
+    
+    {name:"少年", text:"那我選月亮。"},
+    
+    {name:"少女", text:"欸？？？"},
+    {name:"少女", text:"月亮才不是星星吧！？"},
+    
+    {name:"少年", text:"只是離我們近了一點而已。"},
+    
+    {name:"旁白", text:"他用手指圈住夜空中的滿月。"},
+    
+    {name:"少年", text:"不管星空怎麼變，月亮一直都在。"},
+    {name:"少年", text:"在外工作的爸爸，現在應該也在看同一個月亮。"},
+    
+    {name:"少年", text:"我想成為那樣的存在。"},
+    {name:"少年", text:"在黑夜中，指引方向的光。"},
+    
+    {name:"少女", text:"……聽起來好像英雄喔。"},
+    
+    {name:"旁白", text:"少年輕笑。"},
+    
+    {name:"旁白", text:"他不知道——"},
+    {name:"旁白", text:"這將是他最後一個無憂無慮的月夜。"},
+    
+    {name:"旁白", text:"而所謂的英雄，也從來不如月亮那般純白。"},
+    {name:"旁白", text:"因為——從未有人見過月亮的另一面。"}
+];
+
+let index = 0;
+let log = [];
+
+function start(){
+    document.getElementById("menu").style.display="none";
+    document.getElementById("game").style.display="flex";
+    next();
+}
+
+function next(){
+    if(index >= story.length) return;
+    
+    let line = story[index];
+    document.getElementById("name").innerText = line.name;
+    document.getElementById("text").innerText = line.text;
+    
+    log.push(line.name + "： " + line.text);
+    
+    index++;
+}
+
+function showLog(){
+    let logDiv = document.getElementById("log");
+    logDiv.style.display = logDiv.style.display === "none" ? "block" : "none";
+    logDiv.innerHTML = log.join("<br>");
+}
+</script>
+
+</body>
+</html>
